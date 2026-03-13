@@ -1,0 +1,94 @@
+# ==========================
+# ENVIRONNEMENTS VIRTUELS
+# ==========================
+venv/
+.venv/
+env/
+ENV/
+
+# ==========================
+# PYTHON
+# ==========================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg
+*.egg-info/
+dist/
+build/
+eggs/
+.eggs/
+*.manifest
+*.spec
+
+# ==========================
+# DJANGO
+# ==========================
+*.log
+local_settings.py
+db.sqlite3
+db.sqlite3-journal
+*.pot
+*.pyc
+media/
+
+# ==========================
+# IDE / EDITEURS
+# ==========================
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.project
+.classpath
+.c9/
+*.launch
+.settings/
+*.sublime-workspace
+
+# ==========================
+# NODE / ANGULAR
+# ==========================
+node_modules/
+npm-debug.log
+yarn-error.log
+.angular/
+frontend/dist/
+frontend/tmp/
+frontend/out-tsc/
+testem.log
+/typings
+.sass-cache/
+
+# ==========================
+# SYSTÈME
+# ==========================
+.DS_Store
+Thumbs.db
+*.bak
+*.tmp
+*.temp
+
+# ==========================
+# TESTS / COVERAGE
+# ==========================
+.coverage
+htmlcov/
+.tox/
+.nox/
+.pytest_cache/
+coverage.xml
+*.cover
+
+# ==========================
+# SECRETS (NE PAS COMMITER)
+# ==========================
+.env
+.env.local
+.env.*.local
+*.pem
+secrets.json
+

@@ -1,0 +1,157 @@
+<div class="page-header d-flex justify-content-between align-items-center">
+  <div>
+    <h4 class="page-title">Mes Taches</h4>
+    <p class="page-subtitle">Gerez et suivez l'avancement de vos taches</p>
+  </div>
+  <button class="btn btn-primary" (click)="ouvrirModalCreation()">
+    Nouvelle Tache
+  </button>
+</div>
+
+<!-- Filtres -->
+<div class="card mb-4">
+  <div class="card-body py-3">
+    <div class="row g-3 align-items-end">
+      <div class="col-md-5">
+        <label class="form-label">Recherche</label>
+        <input type="text" class="form-control" placeholder="Rechercher une tache..."
+               [(ngModel)]="rechercheTexte" (input)="onFiltreChange()">
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Statut</label>
+        <select class="form-select" [(ngModel)]="filtreStatut" (change)="onFiltreChange()">
+          <option value="">Tous les statuts</option>
+          <option value="todo">A faire</option>
+          <option value="in_progress">En cours</option>
+          <option value="done">Termine</option>
+        </select>
+      </div>
+      <div class="col-md-3">
+        <button class="btn btn-outline-secondary w-100" (click)="filtreStatut=''; rechercheTexte=''; onFiltreChange()">
+          Reinitialiser
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Chargement -->
+<div *ngIf="chargement" class="text-center py-5">
+  <div class="spinner-border" role="status"></div>
+</div>
+
+<!-- Liste vide -->
+<div *ngIf="!chargement && tachesFiltrees.length === 0" class="card">
+  <div class="empty-state">
+    <i class="bi bi-inbox"></i>
+    <h5>Aucune tache trouvee</h5>
+    <p class="text-muted">Creez une nouvelle tache pour commencer</p>
+  </div>
+</div>
+
+<!-- Liste des tâches -->
+<div *ngIf="!chargement && tachesFiltrees.length > 0" class="row">
+  <div *ngFor="let tache of tachesFiltrees" class="col-md-6 col-lg-4 mb-4">
+    <div class="card task-card h-100" [class.overdue]="estEnRetard(tache)">
+      <div class="card-header d-flex justify-content-between align-items-center py-2">
+        <span class="badge" [ngClass]="getClasseStatut(tache.status)">
+          {{ getLibelleStatut(tache.status) }}
+        </span>
+        <small *ngIf="estEnRetard(tache)" class="badge bg-danger">En retard</small>
+      </div>
+      <div class="card-body">
+        <h6 class="task-title">{{ tache.title }}</h6>
+        <p class="task-desc mb-3">{{ tache.description | slice:0:80 }}...</p>
+        <div class="task-meta">
+          <span>{{ tache.deadline | date:'dd/MM/yyyy' }}</span>
+          <span>{{ tache.project_name }}</span>
+        </div>
+      </div>
+      <div class="card-footer">
+        <!-- Actions de statut -->
+        <div class="btn-group btn-group-sm w-100 mb-2">
+          <button class="btn" [class.btn-secondary]="tache.status === 'todo'"
+                  [class.btn-outline-secondary]="tache.status !== 'todo'"
+                  (click)="changerStatut(tache, 'todo')">A faire</button>
+          <button class="btn" [class.btn-warning]="tache.status === 'in_progress'"
+                  [class.btn-outline-secondary]="tache.status !== 'in_progress'"
+                  (click)="changerStatut(tache, 'in_progress')">En cours</button>
+          <button class="btn" [class.btn-success]="tache.status === 'done'"
+                  [class.btn-outline-secondary]="tache.status !== 'done'"
+                  (click)="changerStatut(tache, 'done')">Termine</button>
+        </div>
+        <!-- Actions CRUD -->
+        <div class="d-flex gap-2">
+          <button class="btn btn-sm btn-outline-primary flex-grow-1" (click)="ouvrirModalEdition(tache)">
+            Modifier
+          </button>
+          <button class="btn btn-sm btn-outline-secondary text-danger" (click)="supprimerTache(tache)">
+            Supprimer
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Création/Édition -->
+<div class="modal" [class.show]="afficherModal" [style.display]="afficherModal ? 'block' : 'none'" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">{{ tacheEnEdition ? 'Modifier la tache' : 'Nouvelle tache' }}</h5>
+        <button type="button" class="btn-close" (click)="fermerModal()"></button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-3">
+          <label class="form-label">Titre *</label>
+          <input type="text" class="form-control" [(ngModel)]="formulaireTache.title" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Description</label>
+          <textarea class="form-control" rows="3" [(ngModel)]="formulaireTache.description"></textarea>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Projet *</label>
+          <select class="form-select" [(ngModel)]="formulaireTache.project" required>
+            <option [value]="0" disabled>-- Selectionnez un projet --</option>
+            <option *ngFor="let projet of projets" [value]="projet.id">
+              {{ projet.name }}
+            </option>
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Date limite *</label>
+          <input type="datetime-local" class="form-control" [(ngModel)]="formulaireTache.deadline" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Statut</label>
+          <select class="form-select" [(ngModel)]="formulaireTache.status">
+            <option value="todo">A faire</option>
+            <option value="in_progress">En cours</option>
+            <option value="done">Termine</option>
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Assigne a *</label>
+          <select class="form-select" [(ngModel)]="formulaireTache.assigned_to" required>
+            <option [value]="0" disabled>-- Selectionnez un utilisateur --</option>
+            <option *ngFor="let user of utilisateurs" [value]="user.id">
+              {{ user.username }} ({{ user.role === 'professor' ? 'Professeur' : 'Etudiant' }})
+            </option>
+          </select>
+          <small *ngIf="utilisateurActuel?.role === 'student'" class="text-muted">
+            En tant qu'etudiant, vous ne pouvez assigner qu'a d'autres etudiants.
+          </small>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" (click)="fermerModal()">Annuler</button>
+        <button type="button" class="btn btn-primary" (click)="sauvegarderTache()">
+          {{ tacheEnEdition ? 'Enregistrer' : 'Creer' }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+<div *ngIf="afficherModal" class="modal-backdrop fade show"></div>

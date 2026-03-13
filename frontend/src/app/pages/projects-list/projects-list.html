@@ -1,0 +1,141 @@
+<!-- En-tête de la page -->
+<div class="page-header-jira">
+  <div class="header-info">
+    <h1>Projets</h1>
+    <p class="text-muted">Gérez tous vos projets et collaborez avec votre équipe</p>
+  </div>
+  <button class="btn btn-primary" (click)="ouvrirModalProjet()">
+    <i class="bi bi-plus-lg me-2"></i>Créer un projet
+  </button>
+</div>
+
+<!-- Barre de filtres -->
+<div class="filters-bar">
+  <div class="search-filter">
+    <i class="bi bi-search"></i>
+    <input type="text" placeholder="Rechercher un projet..."
+           [(ngModel)]="recherche" (input)="appliquerFiltres()">
+  </div>
+  <div class="filter-actions">
+    <span class="results-count">{{ projetsFiltres.length }} projet(s)</span>
+  </div>
+</div>
+
+<!-- Chargement -->
+<div *ngIf="chargement" class="loading-state">
+  <div class="spinner-border text-primary" role="status"></div>
+  <p>Chargement des projets...</p>
+</div>
+
+<!-- Liste vide -->
+<div *ngIf="!chargement && projetsFiltres.length === 0" class="empty-state-jira">
+  <i class="bi bi-folder-x"></i>
+  <h3>Aucun projet trouvé</h3>
+  <p>Créez votre premier projet pour commencer à organiser vos tâches.</p>
+  <button class="btn btn-primary" (click)="ouvrirModalProjet()">
+    <i class="bi bi-plus-lg me-2"></i>Créer un projet
+  </button>
+</div>
+
+<!-- Grille des projets -->
+<div *ngIf="!chargement && projetsFiltres.length > 0" class="projects-grid">
+  <div *ngFor="let projet of projetsFiltres; let i = index" class="project-card-jira" [routerLink]="['/projects', projet.id]">
+    <!-- Icône du projet -->
+    <div class="project-icon" [style.background]="getProjectColor(i)">
+      {{ projet.name.charAt(0).toUpperCase() }}
+    </div>
+
+    <!-- Infos du projet -->
+    <div class="project-info">
+      <h4 class="project-name">{{ projet.name }}</h4>
+      <p class="project-desc">{{ projet.description || 'Aucune description' }}</p>
+
+      <!-- Statistiques -->
+      <div class="project-stats">
+        <span class="stat">
+          <i class="bi bi-check2-square text-primary"></i>
+          {{ projet.tasks_count || 0 }} tâches
+        </span>
+        <span class="stat">
+          <i class="bi bi-people text-info"></i>
+          {{ projet.members_count || 0 }} membres
+        </span>
+      </div>
+
+      <!-- Barre de progression -->
+      <div class="progress-section" *ngIf="projet.tasks_count > 0">
+        <div class="progress-bar-jira">
+          <div class="progress-fill"
+               [style.width.%]="getPourcentageCompletion(projet)"
+               [style.background]="getPourcentageCompletion(projet) >= 100 ? '#36B37E' : getPourcentageCompletion(projet) >= 50 ? '#FFAB00' : '#2c3e50'">
+          </div>
+        </div>
+        <span class="progress-text">{{ getPourcentageCompletion(projet) }}%</span>
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="project-actions">
+      <span class="creator-badge" *ngIf="estCreateur(projet)">
+        Créateur
+      </span>
+      <button class="btn-action" (click)="supprimerProjet(projet.id, $event)"
+              *ngIf="estCreateur(projet)" title="Supprimer">
+        <i class="bi bi-trash"></i>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Création de Projet -->
+<div class="modal-overlay" *ngIf="afficherModalProjet" (click)="fermerModalProjet()">
+  <div class="modal-jira" (click)="$event.stopPropagation()">
+    <div class="modal-header-jira">
+      <h3>Créer un nouveau projet</h3>
+      <button class="btn-close-jira" (click)="fermerModalProjet()">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+
+    <div class="modal-body-jira">
+      <div *ngIf="erreurProjet" class="alert alert-danger">
+        <i class="bi bi-exclamation-triangle me-2"></i>{{ erreurProjet }}
+      </div>
+
+      <div class="form-group-jira">
+        <label><i class="bi bi-folder me-2"></i>Nom du projet <span class="required">*</span></label>
+        <input type="text" [(ngModel)]="nouveauProjet.name"
+               placeholder="Ex: Application Mobile ESMT">
+      </div>
+
+      <div class="form-group-jira">
+        <label><i class="bi bi-card-text me-2"></i>Description</label>
+        <textarea [(ngModel)]="nouveauProjet.description" rows="3"
+                  placeholder="Décrivez votre projet..."></textarea>
+      </div>
+
+      <div class="form-group-jira" *ngIf="utilisateursDisponibles.length > 0">
+        <label><i class="bi bi-people me-2"></i>Membres du projet</label>
+        <p class="text-muted small mb-2">Sélectionnez les utilisateurs qui participeront au projet (optionnel)</p>
+        <select multiple class="form-select" [(ngModel)]="membresSelectionnes" size="4">
+          <option *ngFor="let user of utilisateursDisponibles" [value]="user.id">
+            {{ user.username }} ({{ getLibelleRole(user.role) }})
+          </option>
+        </select>
+        <small class="text-muted">
+          <i class="bi bi-info-circle me-1"></i>Maintenez Ctrl pour sélectionner plusieurs membres
+        </small>
+      </div>
+    </div>
+
+    <div class="modal-footer-jira">
+      <button class="btn btn-secondary" (click)="fermerModalProjet()" [disabled]="creationEnCours">Annuler</button>
+      <button class="btn btn-primary" (click)="creerProjet()" [disabled]="creationEnCours || !nouveauProjet.name.trim()">
+        <span *ngIf="creationEnCours" class="spinner-border spinner-border-sm me-2"></span>
+        <i *ngIf="!creationEnCours" class="bi bi-plus-lg me-2"></i>
+        {{ creationEnCours ? 'Creation...' : 'Creer le projet' }}
+      </button>
+    </div>
+  </div>
+</div>
+

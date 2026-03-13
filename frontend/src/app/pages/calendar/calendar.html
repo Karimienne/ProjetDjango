@@ -1,0 +1,126 @@
+<div class="page-header d-flex justify-content-between align-items-center">
+  <div>
+    <h4 class="page-title">Calendrier</h4>
+    <p class="page-subtitle">Visualisez vos evenements et deadlines</p>
+  </div>
+  <div>
+    <button class="btn btn-outline-secondary me-2" (click)="syncTasks()">
+      <i class="bi bi-arrow-repeat me-1"></i> Synchroniser les taches
+    </button>
+    <button class="btn btn-primary" (click)="openEventModal()">
+      <i class="bi bi-plus-lg me-1"></i> Nouvel evenement
+    </button>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <button class="btn btn-outline-secondary btn-sm" (click)="previousMonth()">
+      <i class="bi bi-chevron-left"></i>
+    </button>
+    <div class="d-flex align-items-center">
+      <h5 class="mb-0 me-3">{{ monthNames[currentMonth] }} {{ currentYear }}</h5>
+      <button class="btn btn-outline-primary btn-sm" (click)="goToToday()">Aujourd'hui</button>
+    </div>
+    <button class="btn btn-outline-secondary btn-sm" (click)="nextMonth()">
+      <i class="bi bi-chevron-right"></i>
+    </button>
+  </div>
+
+  <div class="card-body p-0">
+    <div *ngIf="loading" class="text-center py-5">
+      <div class="spinner-border" role="status"></div>
+      <p class="mt-2">Chargement...</p>
+    </div>
+
+    <div *ngIf="!loading" class="calendar-grid">
+      <!-- En-tetes des jours -->
+      <div class="calendar-header">
+        <div *ngFor="let day of weekDays" class="calendar-day-header">{{ day }}</div>
+      </div>
+
+      <!-- Jours du mois -->
+      <div class="calendar-body">
+        <div *ngFor="let day of daysInMonth"
+             class="calendar-day"
+             [class.today]="isToday(day)"
+             [class.empty]="!day">
+          <div *ngIf="day" class="day-content">
+            <span class="day-number">{{ day }}</span>
+            <div class="day-events">
+              <div *ngFor="let event of getEventsForDay(day)"
+                   class="event-item"
+                   [style.background-color]="event.color"
+                   [title]="event.title">
+                {{ event.title }}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Evenements a venir -->
+<div class="card mt-4">
+  <div class="card-header">
+    <h6 class="mb-0">Evenements du mois</h6>
+  </div>
+  <div class="card-body">
+    <div *ngIf="events.length === 0" class="text-muted text-center py-3">
+      Aucun evenement ce mois-ci
+    </div>
+    <div *ngFor="let event of events" class="event-list-item d-flex align-items-center mb-2 p-2 rounded">
+      <span class="event-color-dot me-3" [style.background-color]="event.color"></span>
+      <div class="flex-grow-1">
+        <strong>{{ event.title }}</strong>
+        <div class="small text-muted">
+          {{ event.start_datetime | date:'dd/MM/yyyy HH:mm' }} - {{ getEventTypeLabel(event.event_type) }}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal nouvel evenement -->
+<div *ngIf="showEventModal" class="modal-backdrop" (click)="closeEventModal()"></div>
+<div *ngIf="showEventModal" class="modal-dialog-custom">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h5 class="modal-title">Nouvel evenement</h5>
+      <button type="button" class="btn-close" (click)="closeEventModal()"></button>
+    </div>
+    <div class="modal-body">
+      <div class="mb-3">
+        <label class="form-label">Titre</label>
+        <input type="text" class="form-control" [(ngModel)]="newEvent.title" required>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Date et heure</label>
+        <input type="datetime-local" class="form-control" [(ngModel)]="newEvent.start_datetime" required>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Type</label>
+        <select class="form-select" [(ngModel)]="newEvent.event_type">
+          <option value="reminder">Rappel</option>
+          <option value="meeting">Reunion</option>
+          <option value="project_milestone">Jalon de projet</option>
+        </select>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Couleur</label>
+        <input type="color" class="form-control form-control-color" [(ngModel)]="newEvent.color">
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Description</label>
+        <textarea class="form-control" [(ngModel)]="newEvent.description" rows="3"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-secondary" (click)="closeEventModal()">Annuler</button>
+      <button type="button" class="btn btn-primary" (click)="createEvent()">Creer</button>
+    </div>
+  </div>
+</div>
+

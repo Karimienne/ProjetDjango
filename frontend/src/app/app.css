@@ -1,0 +1,329 @@
+/* ===========================================
+   ESMT Tasks - Interface Style Jira/Atlassian
+   =========================================== */
+
+/* Layout Principal */
+.app-layout {
+  display: flex;
+  min-height: 100vh;
+  background: #f4f5f7;
+}
+
+/* ============================================
+   SIDEBAR STYLE JIRA
+   ============================================ */
+.sidebar-jira {
+  width: 240px;
+  background: #2c3e50;
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  height: 100vh;
+  z-index: 100;
+}
+
+.sidebar-logo {
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: white;
+  font-size: 1.25rem;
+  font-weight: 600;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.sidebar-logo i {
+  font-size: 1.5rem;
+}
+
+.sidebar-nav {
+  flex: 1;
+  padding: 16px 12px;
+  overflow-y: hidden;
+}
+
+.nav-item-jira {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  color: rgba(255,255,255,0.85);
+  text-decoration: none;
+  border-radius: 6px;
+  margin-bottom: 4px;
+  font-size: 0.9rem;
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+
+.nav-item-jira:hover {
+  background: rgba(255,255,255,0.15);
+  color: white;
+}
+
+.nav-item-jira.active {
+  background: rgba(255,255,255,0.2);
+  color: white;
+  font-weight: 500;
+}
+
+.nav-item-jira i {
+  font-size: 1.1rem;
+  width: 20px;
+  text-align: center;
+}
+
+.nav-divider {
+  height: 1px;
+  background: rgba(255,255,255,0.15);
+  margin: 16px 0;
+}
+
+.sidebar-footer {
+  padding: 12px;
+  border-top: 1px solid rgba(255,255,255,0.1);
+}
+
+.logout-btn {
+  color: rgba(255,255,255,0.7) !important;
+}
+
+.logout-btn:hover {
+  background: rgba(255,100,100,0.2) !important;
+  color: #ffaaaa !important;
+}
+
+/* ============================================
+   ZONE PRINCIPALE
+   ============================================ */
+.main-content-jira {
+  flex: 1;
+  margin-left: 240px;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+/* ============================================
+   HEADER SUPERIEUR
+   ============================================ */
+.top-header-jira {
+  height: 56px;
+  background: white;
+  border-bottom: 1px solid #dfe1e6;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.header-center {
+  flex: 1;
+  max-width: 400px;
+  margin: 0 20px;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-icon {
+  width: 36px;
+  height: 36px;
+  border: none;
+  background: transparent;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #42526e;
+  cursor: pointer;
+  position: relative;
+  transition: background 0.2s;
+  text-decoration: none;
+}
+
+.btn-icon:hover {
+  background: #ebecf0;
+  color: #2c3e50;
+  text-decoration: none;
+}
+
+.notification-btn {
+  position: relative;
+}
+
+.notification-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  background: #de350b;
+  color: white;
+  font-size: 0.65rem;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 10px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 4px rgba(222, 53, 11, 0.4);
+  animation: pulse-badge 2s infinite;
+}
+
+@keyframes pulse-badge {
+  0% {
+    box-shadow: 0 0 0 0 rgba(222, 53, 11, 0.5);
+  }
+  70% {
+    box-shadow: 0 0 0 6px rgba(222, 53, 11, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(222, 53, 11, 0);
+  }
+}
+
+.breadcrumb-jira {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #6b778c;
+  font-size: 0.875rem;
+}
+
+.breadcrumb-jira .current {
+  color: #172b4d;
+  font-weight: 500;
+}
+
+.breadcrumb-jira i {
+  font-size: 0.7rem;
+}
+
+.search-box-jira {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #f4f5f7;
+  border: 2px solid transparent;
+  border-radius: 6px;
+  padding: 8px 12px;
+  transition: all 0.2s;
+}
+
+.search-box-jira:focus-within {
+  background: white;
+  border-color: #2c3e50;
+}
+
+.search-box-jira i {
+  color: #6b778c;
+}
+
+.search-box-jira input {
+  border: none;
+  background: transparent;
+  outline: none;
+  width: 100%;
+  font-size: 0.875rem;
+  color: #172b4d;
+}
+
+.search-box-jira input::placeholder {
+  color: #6b778c;
+}
+
+.btn-search {
+  background: none;
+  border: none;
+  color: #2c3e50;
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+}
+
+.btn-search:hover {
+  background: rgba(0,0,0,0.1);
+}
+
+.notification-btn {
+  position: relative;
+}
+
+.user-avatar-jira {
+  width: 32px;
+  height: 32px;
+  background: #2c3e50;
+  color: white;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  font-size: 0.875rem;
+  cursor: pointer;
+  margin-left: 8px;
+  overflow: hidden;
+}
+
+.avatar-img-navbar {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.avatar-initiale {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ============================================
+   CONTENU DE LA PAGE
+   ============================================ */
+.page-content-jira {
+  flex: 1;
+  padding: 24px;
+  overflow-y: auto;
+}
+
+/* ============================================
+   RESPONSIVE
+   ============================================ */
+@media (max-width: 768px) {
+  .sidebar-jira {
+    width: 60px;
+  }
+
+  .sidebar-jira span {
+    display: none;
+  }
+
+  .sidebar-logo span {
+    display: none;
+  }
+
+  .main-content-jira {
+    margin-left: 60px;
+  }
+
+  .header-center {
+    display: none;
+  }
+}
+

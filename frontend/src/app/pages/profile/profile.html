@@ -1,0 +1,153 @@
+<div class="page-header">
+  <h4 class="page-title">Mon Profil</h4>
+  <p class="page-subtitle">Gerez vos informations personnelles</p>
+</div>
+
+<div *ngIf="chargement" class="text-center py-5">
+  <div class="spinner-border" role="status"></div>
+  <p class="mt-2">Chargement du profil...</p>
+</div>
+
+<div *ngIf="!chargement && !utilisateur" class="alert alert-warning">
+  <i class="bi bi-exclamation-triangle me-2"></i>
+  Impossible de charger le profil.
+  <button class="btn btn-sm btn-outline-warning ms-3" (click)="chargerProfil()">Reessayer</button>
+</div>
+
+<div *ngIf="!chargement && utilisateur" class="row">
+  <div class="col-lg-4 mb-4">
+    <!-- Carte profil -->
+    <div class="card">
+      <div class="card-body text-center py-4">
+        <!-- Avatar avec image ou initiale -->
+        <div class="avatar-container mb-3">
+          <div *ngIf="avatarPreview || utilisateur.avatar_url" class="avatar-img-wrapper">
+            <img [src]="avatarPreview || utilisateur.avatar_url" alt="Avatar" class="avatar-img">
+          </div>
+          <div *ngIf="!avatarPreview && !utilisateur.avatar_url" class="avatar avatar-lg mx-auto">
+            {{ utilisateur.username.charAt(0).toUpperCase() }}
+          </div>
+        </div>
+
+        <!-- Upload Avatar -->
+        <div class="mb-3">
+          <input type="file" id="avatarInput" class="d-none" accept="image/*" (change)="onAvatarSelected($event)">
+          <label for="avatarInput" class="btn btn-sm btn-outline-primary">
+            <i class="bi bi-camera me-1"></i> Changer la photo
+          </label>
+          <button *ngIf="avatarFile" class="btn btn-sm btn-success ms-2" (click)="uploadAvatar()" [disabled]="uploadingAvatar">
+            <span *ngIf="uploadingAvatar" class="spinner-border spinner-border-sm me-1"></span>
+            {{ uploadingAvatar ? 'Envoi...' : 'Enregistrer' }}
+          </button>
+        </div>
+
+        <h5 class="mb-1">{{ utilisateur.username }}</h5>
+        <span class="badge" [ngClass]="utilisateur.role === 'professor' ? 'bg-success' : 'bg-info'">
+          {{ getLibelleRole(utilisateur.role) }}
+        </span>
+        <div class="mt-3 text-muted small">
+          <div>{{ utilisateur.email }}</div>
+          <div *ngIf="utilisateur.first_name || utilisateur.last_name">
+            {{ utilisateur.first_name }} {{ utilisateur.last_name }}
+          </div>
+          <div *ngIf="utilisateur.phone" class="mt-1">
+            <i class="bi bi-phone me-1"></i>{{ utilisateur.phone }}
+          </div>
+        </div>
+        <div *ngIf="utilisateur.bio" class="mt-3 text-muted small fst-italic">
+          "{{ utilisateur.bio }}"
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <!-- Modifier le profil -->
+    <div class="card mb-4">
+      <div class="card-header">
+        <h6 class="mb-0">Modifier le profil</h6>
+      </div>
+      <div class="card-body">
+        <div *ngIf="erreur" class="alert alert-danger mb-3">
+          {{ erreur }}
+          <button type="button" class="btn-close float-end" (click)="erreur=''"></button>
+        </div>
+        <div *ngIf="succes" class="alert alert-success mb-3">
+          {{ succes }}
+          <button type="button" class="btn-close float-end" (click)="succes=''"></button>
+        </div>
+
+        <form (ngSubmit)="sauvegarderProfil()">
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label class="form-label">Prenom</label>
+              <input type="text" class="form-control" [(ngModel)]="formulaireProfil.first_name" name="first_name">
+            </div>
+            <div class="col-md-6 mb-3">
+              <label class="form-label">Nom</label>
+              <input type="text" class="form-control" [(ngModel)]="formulaireProfil.last_name" name="last_name">
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Email</label>
+            <input type="email" class="form-control" [(ngModel)]="formulaireProfil.email" name="email">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Telephone</label>
+            <input type="tel" class="form-control" [(ngModel)]="formulaireProfil.phone" name="phone" placeholder="+221 77 123 45 67">
+          </div>
+          <div class="mb-4">
+            <label class="form-label">Bio</label>
+            <textarea class="form-control" [(ngModel)]="formulaireProfil.bio" name="bio" rows="3" placeholder="Parlez-nous de vous..."></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary" [disabled]="enregistrement">
+            <span *ngIf="enregistrement" class="spinner-border spinner-border-sm me-2"></span>
+            {{ enregistrement ? 'Enregistrement...' : 'Enregistrer' }}
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Sécurité -->
+    <div class="card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h6 class="mb-0">Securite</h6>
+        <button class="btn btn-sm btn-outline-primary" (click)="afficherFormulaireMotDePasse = !afficherFormulaireMotDePasse">
+          {{ afficherFormulaireMotDePasse ? 'Annuler' : 'Changer le mot de passe' }}
+        </button>
+      </div>
+      <div class="card-body" *ngIf="afficherFormulaireMotDePasse">
+        <div *ngIf="erreurMotDePasse" class="alert alert-danger mb-3">{{ erreurMotDePasse }}</div>
+        <div *ngIf="succesMotDePasse" class="alert alert-success mb-3">{{ succesMotDePasse }}</div>
+
+        <form (ngSubmit)="changerMotDePasse()">
+          <div class="mb-3">
+            <label class="form-label">Mot de passe actuel</label>
+            <input type="password" class="form-control" [(ngModel)]="formulaireMotDePasse.old_password"
+                   name="old_password" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Nouveau mot de passe</label>
+            <input type="password" class="form-control" [(ngModel)]="formulaireMotDePasse.new_password"
+                   name="new_password" required minlength="8">
+          </div>
+          <div class="mb-4">
+            <label class="form-label">Confirmer le nouveau mot de passe</label>
+            <input type="password" class="form-control" [(ngModel)]="formulaireMotDePasse.confirm_password"
+                   name="confirm_password" required>
+          </div>
+          <button type="submit" class="btn btn-warning">
+            Changer le mot de passe
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="mt-4">
+  <a routerLink="/dashboard" class="btn btn-outline-secondary">
+    Retour au tableau de bord
+  </a>
+</div>
+

@@ -1,0 +1,221 @@
+<!-- En-tête du tableau -->
+<div class="board-header">
+  <div class="board-title">
+    <h1>Tableau Kanban</h1>
+    <div class="project-selector">
+      <select [(ngModel)]="projetSelectionne" (change)="changerProjet()">
+        <option [ngValue]="null">Tous les projets</option>
+        <option *ngFor="let projet of projets" [ngValue]="projet.id">
+          {{ projet.name }}
+        </option>
+      </select>
+    </div>
+  </div>
+  <button class="btn btn-primary" (click)="ouvrirModalTache()">
+    <i class="bi bi-plus-lg me-2"></i>Créer une tâche
+  </button>
+</div>
+
+<!-- Chargement -->
+<div *ngIf="chargement" class="loading-board">
+  <div class="spinner-border text-primary"></div>
+  <p>Chargement du tableau...</p>
+</div>
+
+<!-- Tableau Kanban -->
+<div *ngIf="!chargement" class="kanban-board">
+  <!-- Colonne À FAIRE -->
+  <div class="kanban-column">
+    <div class="column-header todo">
+      <span class="column-title">
+        <i class="bi bi-circle"></i>
+        À faire
+      </span>
+      <span class="column-count">{{ tachesAFaire.length }}</span>
+    </div>
+    <div class="column-content">
+      <div *ngFor="let tache of tachesAFaire" class="kanban-card" [class.overdue]="estEnRetard(tache)">
+        <div class="card-header-kanban">
+          <span class="task-id">TASK-{{ tache.id }}</span>
+          <span *ngIf="estEnRetard(tache)" class="badge-overdue">En retard</span>
+        </div>
+        <h4 class="card-title-kanban">{{ tache.title }}</h4>
+        <p class="card-desc-kanban">{{ tache.description | slice:0:60 }}...</p>
+        <div class="card-footer-kanban">
+          <span class="deadline">
+            <i class="bi bi-calendar"></i>
+            {{ tache.deadline | date:'dd/MM' }}
+          </span>
+          <div class="card-actions-kanban">
+            <button class="btn-move" (click)="changerStatut(tache, 'in_progress')" title="Déplacer en cours">
+              <i class="bi bi-arrow-right"></i>
+            </button>
+          </div>
+        </div>
+        <div class="assignee">
+          <div class="assignee-avatar">{{ tache.assigned_to_name?.charAt(0) || '?' }}</div>
+        </div>
+      </div>
+
+      <!-- Bouton ajouter -->
+      <button class="add-card-btn" (click)="ouvrirModalTache('todo')">
+        <i class="bi bi-plus"></i> Ajouter une tâche
+      </button>
+    </div>
+  </div>
+
+  <!-- Colonne EN COURS -->
+  <div class="kanban-column">
+    <div class="column-header in-progress">
+      <span class="column-title">
+        <i class="bi bi-arrow-repeat"></i>
+        En cours
+      </span>
+      <span class="column-count">{{ tachesEnCours.length }}</span>
+    </div>
+    <div class="column-content">
+      <div *ngFor="let tache of tachesEnCours" class="kanban-card" [class.overdue]="estEnRetard(tache)">
+        <div class="card-header-kanban">
+          <span class="task-id">TASK-{{ tache.id }}</span>
+          <span *ngIf="estEnRetard(tache)" class="badge-overdue">En retard</span>
+        </div>
+        <h4 class="card-title-kanban">{{ tache.title }}</h4>
+        <p class="card-desc-kanban">{{ tache.description | slice:0:60 }}...</p>
+        <div class="card-footer-kanban">
+          <span class="deadline">
+            <i class="bi bi-calendar"></i>
+            {{ tache.deadline | date:'dd/MM' }}
+          </span>
+          <div class="card-actions-kanban">
+            <button class="btn-move left" (click)="changerStatut(tache, 'todo')" title="Retour à faire">
+              <i class="bi bi-arrow-left"></i>
+            </button>
+            <button class="btn-move" (click)="changerStatut(tache, 'done')" title="Marquer terminé">
+              <i class="bi bi-check-lg"></i>
+            </button>
+          </div>
+        </div>
+        <div class="assignee">
+          <div class="assignee-avatar warning">{{ tache.assigned_to_name?.charAt(0) || '?' }}</div>
+        </div>
+      </div>
+
+      <button class="add-card-btn" (click)="ouvrirModalTache('in_progress')">
+        <i class="bi bi-plus"></i> Ajouter une tâche
+      </button>
+    </div>
+  </div>
+
+  <!-- Colonne TERMINÉ -->
+  <div class="kanban-column">
+    <div class="column-header done">
+      <span class="column-title">
+        <i class="bi bi-check-circle"></i>
+        Terminé
+      </span>
+      <span class="column-count">{{ tachesTerminees.length }}</span>
+    </div>
+    <div class="column-content">
+      <div *ngFor="let tache of tachesTerminees" class="kanban-card completed">
+        <div class="card-header-kanban">
+          <span class="task-id">TASK-{{ tache.id }}</span>
+          <i class="bi bi-check-circle-fill text-success"></i>
+        </div>
+        <h4 class="card-title-kanban">{{ tache.title }}</h4>
+        <p class="card-desc-kanban">{{ tache.description | slice:0:60 }}...</p>
+        <div class="card-footer-kanban">
+          <span class="deadline completed">
+            <i class="bi bi-calendar-check"></i>
+            Terminé
+          </span>
+          <div class="card-actions-kanban">
+            <button class="btn-move left" (click)="changerStatut(tache, 'in_progress')" title="Réouvrir">
+              <i class="bi bi-arrow-counterclockwise"></i>
+            </button>
+          </div>
+        </div>
+        <div class="assignee">
+          <div class="assignee-avatar success">{{ tache.assigned_to_name?.charAt(0) || '?' }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Création de Tâche -->
+<div class="modal-overlay" *ngIf="afficherModalTache" (click)="fermerModalTache()">
+  <div class="modal-jira" (click)="$event.stopPropagation()">
+    <div class="modal-header-jira">
+      <h3>Créer une nouvelle tâche</h3>
+      <button class="btn-close-jira" (click)="fermerModalTache()">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+
+    <div class="modal-body-jira">
+      <div *ngIf="erreurTache" class="alert alert-danger">
+        {{ erreurTache }}
+      </div>
+
+      <div class="form-group-jira">
+        <label>Projet <span class="required">*</span></label>
+        <select [(ngModel)]="nouvelleTache.project">
+          <option [value]="0" disabled>-- Sélectionnez un projet --</option>
+          <option *ngFor="let projet of projets" [value]="projet.id">
+            {{ projet.name }}
+          </option>
+        </select>
+      </div>
+
+      <div class="form-group-jira">
+        <label>Titre <span class="required">*</span></label>
+        <input type="text" [(ngModel)]="nouvelleTache.title"
+               placeholder="Ex: Implémenter la page de connexion">
+      </div>
+
+      <div class="form-group-jira">
+        <label>Description</label>
+        <textarea [(ngModel)]="nouvelleTache.description" rows="3"
+                  placeholder="Décrivez la tâche..."></textarea>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group-jira">
+          <label>Date limite <span class="required">*</span></label>
+          <input type="datetime-local" [(ngModel)]="nouvelleTache.deadline">
+        </div>
+
+        <div class="form-group-jira">
+          <label>Statut</label>
+          <select [(ngModel)]="nouvelleTache.status">
+            <option value="todo">À faire</option>
+            <option value="in_progress">En cours</option>
+            <option value="done">Terminé</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group-jira">
+        <label>Assigné à <span class="required">*</span></label>
+        <select [(ngModel)]="nouvelleTache.assigned_to">
+          <option [value]="0" disabled>-- Sélectionnez --</option>
+          <option *ngFor="let user of utilisateurs" [value]="user.id">
+            {{ user.username }} ({{ user.role === 'professor' ? 'Professeur' : 'Étudiant' }})
+          </option>
+        </select>
+        <small *ngIf="utilisateurActuel?.role === 'student'" class="hint-text">
+          <i class="bi bi-info-circle"></i>
+          En tant qu'étudiant, vous ne pouvez assigner qu'à d'autres étudiants.
+        </small>
+      </div>
+    </div>
+
+    <div class="modal-footer-jira">
+      <button class="btn btn-secondary" (click)="fermerModalTache()">Annuler</button>
+      <button class="btn btn-primary" (click)="creerTache()">
+        <i class="bi bi-plus-lg me-2"></i>Créer la tâche
+      </button>
+    </div>
+  </div>
+</div>
+

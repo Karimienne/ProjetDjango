@@ -1,0 +1,63 @@
+<div class="notifications-page">
+  <div class="page-header">
+    <div class="header-content">
+      <h4 class="page-title">Notifications</h4>
+      <p class="page-subtitle">Restez informé de toutes vos mises à jour</p>
+    </div>
+    <button
+      class="btn btn-sm"
+      style="border-radius: 8px; background-color: #f8f9fa; color: #172b4d; border: 1px solid #e9ecef; font-size: 0.85rem;"
+      (click)="markAllAsRead()"
+      *ngIf="hasNotifications">
+      <i class="bi bi-check-all me-2"></i>
+      Tout marquer comme lu
+    </button>
+  </div>
+
+  <!-- État Chargement -->
+  <div *ngIf="isLoading" class="loading-state">
+    <div class="spinner-border spinner-border-sm text-secondary" role="status">
+      <span class="visually-hidden">Chargement...</span>
+    </div>
+    <p class="mt-3">Chargement de vos notifications...</p>
+  </div>
+
+  <!-- Liste Notifications -->
+  <div *ngIf="!isLoading && hasNotifications" class="notifications-container">
+    <div
+      *ngFor="let notification of notifications; let last = last"
+      class="notification-card"
+      [class.unread]="!notification.is_read"
+      (click)="markAsRead(notification)"
+      role="button"
+      tabindex="0">
+
+      <div class="notification-icon-wrapper">
+        <i class="bi" [class]="getNotificationIcon(notification.notification_type)"></i>
+      </div>
+
+      <div class="notification-content">
+        <div class="notification-header">
+          <h6 class="notification-title">{{ notification.title }}</h6>
+          <span class="notification-badge" [class.new]="!notification.is_read">
+            {{ !notification.is_read ? 'Nouveau' : 'Lu' }}
+          </span>
+        </div>
+        <p class="notification-message">{{ notification.message }}</p>
+        <small class="notification-meta">
+          <i class="bi bi-clock me-1"></i>
+          {{ formatDate(notification.created_at) }}
+        </small>
+      </div>
+    </div>
+  </div>
+
+  <!-- État Vide -->
+  <div *ngIf="!isLoading && !hasNotifications" class="empty-state">
+    <div class="empty-icon">
+      <i class="bi bi-inbox"></i>
+    </div>
+    <h5>Aucune notification</h5>
+    <p>Vous n'avez aucune notification pour le moment.</p>
+  </div>
+</div>

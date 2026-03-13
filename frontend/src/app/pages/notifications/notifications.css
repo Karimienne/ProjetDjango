@@ -1,0 +1,275 @@
+/* ===== Variables CSS ===== */
+:host {
+  --color-bg-primary: #ffffff;
+  --color-bg-secondary: #f8f9fa;
+  --color-bg-tertiary: #f3f4f6;
+  --color-bg-accent: #f8f9fa;
+  --color-border: #e9ecef;
+  --color-border-light: #e9ecef;
+  --color-text-primary: #172b4d;
+  --color-text-secondary: #6b778c;
+  --color-text-tertiary: #8b96a6;
+  --color-accent: #03c3ec;
+  --color-success: #71dd37;
+  --color-warning: #ffab00;
+  --color-danger: #fa5252;
+  --radius: 8px;
+  --radius-lg: 12px;
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08);
+  --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.1);
+  --shadow-lg: 0 4px 12px rgba(0, 0, 0, 0.12);
+  --spacing-xs: 0.5rem;
+  --spacing-sm: 0.75rem;
+  --spacing-md: 1rem;
+  --spacing-lg: 1.5rem;
+  --spacing-xl: 2rem;
+}
+
+/* ===== Page Container ===== */
+.notifications-page {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 0;
+}
+
+/* ===== En-tête Page ===== */
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--spacing-xl);
+  gap: var(--spacing-md);
+}
+
+.header-content {
+  flex: 1;
+}
+
+.page-title {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  margin-bottom: 0.35rem;
+}
+
+.page-subtitle {
+  font-size: 0.9rem;
+  color: var(--color-text-secondary);
+  margin-bottom: 0;
+}
+
+/* ===== Conteneur Principal ===== */
+.notifications-container {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+/* ===== Carte de Notification ===== */
+.notification-card {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-md);
+  padding: var(--spacing-md);
+  background: var(--color-bg-primary);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.notification-card::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  width: 3px;
+  background: var(--color-text-tertiary);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.notification-card:hover {
+  background: var(--color-bg-secondary);
+  border-color: var(--color-text-tertiary);
+  box-shadow: var(--shadow-sm);
+}
+
+.notification-card.unread {
+  background: var(--color-bg-secondary);
+  border-color: var(--color-text-tertiary);
+  box-shadow: var(--shadow-sm);
+}
+
+.notification-card.unread::before {
+  opacity: 1;
+}
+
+/* ===== Icône Notification ===== */
+.notification-icon-wrapper {
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  border-radius: var(--radius);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.95rem;
+  background: var(--color-bg-secondary);
+  color: var(--color-text-secondary);
+  flex-shrink: 0;
+}
+
+.notification-card.unread .notification-icon-wrapper {
+  background: var(--color-bg-secondary);
+  color: var(--color-text-secondary);
+}
+
+/* ===== Contenu Notification ===== */
+.notification-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.notification-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: var(--spacing-xs);
+  gap: var(--spacing-md);
+}
+
+.notification-title {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  line-height: 1.4;
+}
+
+.notification-message {
+  margin: 0.35rem 0;
+  color: var(--color-text-secondary);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  word-break: break-word;
+}
+
+.notification-meta {
+  display: flex;
+  align-items: center;
+  font-size: 0.8rem;
+  color: var(--color-text-tertiary);
+}
+
+/* ===== Badge Status ===== */
+.notification-badge {
+  display: inline-block;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  padding: 0.3rem 0.55rem;
+  background: var(--color-bg-tertiary);
+  color: var(--color-text-secondary);
+  border-radius: 4px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.notification-badge.new {
+  background: var(--color-bg-secondary);
+  color: var(--color-text-primary);
+  border: 1px solid var(--color-text-tertiary);
+}
+
+/* ===== État Chargement ===== */
+.loading-state {
+  text-align: center;
+  padding: var(--spacing-xl);
+  background: var(--color-bg-secondary);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.loading-state p {
+  color: var(--color-text-tertiary);
+  margin-bottom: 0;
+  font-size: 0.9rem;
+}
+
+/* ===== État Vide ===== */
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  background: var(--color-bg-secondary);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius);
+}
+
+.empty-icon {
+  font-size: 2.5rem;
+  color: var(--color-text-tertiary);
+  margin-bottom: var(--spacing-md);
+  opacity: 0.7;
+}
+
+.empty-state h5 {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  margin-bottom: var(--spacing-xs);
+}
+
+.empty-state p {
+  color: var(--color-text-secondary);
+  margin-bottom: 0;
+  font-size: 0.9rem;
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 768px) {
+  .page-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .header-content {
+    text-align: left;
+  }
+
+  .page-title {
+    font-size: 1.3rem;
+  }
+
+  .notification-card {
+    gap: var(--spacing-sm);
+  }
+
+  .notification-icon-wrapper {
+    width: 28px;
+    height: 28px;
+    font-size: 0.85rem;
+  }
+
+  .notification-header {
+    flex-wrap: wrap;
+  }
+
+  .notification-badge {
+    align-self: flex-start;
+  }
+
+  .empty-state {
+    padding: 40px 20px;
+  }
+
+  .empty-icon {
+    font-size: 2rem;
+  }
+}
+
+

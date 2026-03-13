@@ -1,0 +1,51 @@
+
+<!-- Chargement -->
+<div *ngIf="loading" class="d-flex justify-content-center align-items-center py-5">
+  <div class="spinner-border text-primary" role="status">
+    <span class="visually-hidden">Chargement...</span>
+  </div>
+</div>
+
+<div *ngIf="!loading" class="edit-project-container">
+  <div class="row justify-content-center">
+    <div class="col-lg-6 col-md-8">
+      <div class="card">
+        <div class="card-header text-center">
+          <h5 class="mb-0">Modifier le projet</h5>
+        </div>
+        <div class="card-body">
+          <div *ngIf="error" class="alert alert-danger">{{ error }}</div>
+
+          <form (ngSubmit)="updateProject()">
+            <div class="mb-3">
+              <label class="form-label">Nom du projet</label>
+              <input type="text" [(ngModel)]="project.name" name="name" class="form-control"
+                     placeholder="Nom du projet" required>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">Description</label>
+              <textarea [(ngModel)]="project.description" name="description" class="form-control"
+                        rows="3" placeholder="Description du projet"></textarea>
+            </div>
+
+            <div class="mb-4">
+              <label class="form-label">Membres</label>
+              <select multiple class="form-select" [(ngModel)]="selectedMembers" name="members" size="5">
+                <option *ngFor="let user of availableUsers" [value]="user.id">
+                  {{ user.username }} ({{ getRoleLabel(user.role) }})
+                </option>
+              </select>
+              <small class="text-muted">Ctrl + clic pour selection multiple</small>
+            </div>
+
+            <div class="d-grid gap-2">
+              <button type="submit" class="btn btn-primary">Enregistrer</button>
+              <a [routerLink]="['/projects', id]" class="btn btn-outline-secondary">Annuler</a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,46 @@
+<div class="auth-wrapper">
+  <div class="auth-card">
+    <div class="auth-header">
+      <div class="auth-logo">Gestions des taches ESMT</div>
+      <p class="auth-subtitle">Plateforme de Gestion des Taches</p>
+    </div>
+
+    <div class="auth-body">
+      <h5 class="mb-4 text-center text-heading">Connexion a votre compte</h5>
+
+      <div *ngIf="erreur" class="alert alert-danger mb-3">
+        {{ erreur }}
+        <button type="button" class="btn-close float-end" (click)="erreur=''"></button>
+      </div>
+
+      <form (ngSubmit)="connexion()">
+        <div class="mb-3">
+          <label class="form-label">Nom d'utilisateur</label>
+          <input type="text" class="form-control" [(ngModel)]="identifiant"
+                 name="identifiant" placeholder="Entrez votre identifiant" required>
+        </div>
+
+        <div class="mb-4">
+          <label class="form-label">Mot de passe</label>
+          <input type="password" class="form-control" [(ngModel)]="motDePasse"
+                 name="motDePasse" placeholder="Entrez votre mot de passe" required>
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100 py-2" [disabled]="chargement">
+          <span *ngIf="chargement" class="spinner-border spinner-border-sm me-2"></span>
+          {{ chargement ? 'Connexion...' : 'Se connecter' }}
+        </button>
+      </form>
+
+      <div class="text-center mt-4">
+        <span class="text-muted">Pas encore de compte ?</span>
+        <a routerLink="/register" class="ms-1">S'inscrire</a>
+      </div>
+    </div>
+
+    <div class="auth-footer">
+      2026 ESMT - Ecole Superieure Multinationale des Telecommunications
+    </div>
+  </div>
+</div>
+

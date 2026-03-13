@@ -1,0 +1,112 @@
+<!-- Layout avec Sidebar (visible uniquement si connecté) -->
+<div *ngIf="authService.isLoggedIn()" class="app-layout">
+  <!-- Sidebar Gauche Style Jira -->
+  <aside class="sidebar-jira">
+    <div class="sidebar-logo">
+      <i class="bi bi-kanban"></i>
+      <span>Gestion des Tâches</span>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a routerLink="/dashboard" routerLinkActive="active" class="nav-item-jira">
+        <i class="bi bi-house"></i>
+        <span>Accueil</span>
+      </a>
+      <a routerLink="/projects" routerLinkActive="active" class="nav-item-jira">
+        <i class="bi bi-folder"></i>
+        <span>Projets</span>
+      </a>
+      <a routerLink="/tasks" routerLinkActive="active" class="nav-item-jira">
+        <i class="bi bi-list-task"></i>
+        <span>Mes Tâches</span>
+      </a>
+      <a routerLink="/board" routerLinkActive="active" class="nav-item-jira">
+        <i class="bi bi-kanban"></i>
+        <span>Tableau Kanban</span>
+      </a>
+
+      <div class="nav-divider"></div>
+
+      <a routerLink="/calendar" routerLinkActive="active" class="nav-item-jira">
+        <i class="bi bi-calendar-event"></i>
+        <span>Calendrier</span>
+      </a>
+      <a routerLink="/chat" routerLinkActive="active" class="nav-item-jira">
+        <i class="bi bi-chat-dots"></i>
+        <span>Messages</span>
+      </a>
+
+      <div class="nav-divider"></div>
+
+      <a routerLink="/statistics" routerLinkActive="active" class="nav-item-jira">
+        <i class="bi bi-graph-up"></i>
+        <span>Statistiques</span>
+      </a>
+      <a routerLink="/profile" routerLinkActive="active" class="nav-item-jira">
+        <i class="bi bi-person-circle"></i>
+        <span>Mon Profil</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <a (click)="deconnexion()" class="nav-item-jira logout-btn">
+        <i class="bi bi-box-arrow-left"></i>
+        <span>Déconnexion</span>
+      </a>
+    </div>
+  </aside>
+
+  <!-- Zone Principale -->
+  <main class="main-content-jira">
+    <!-- Header Supérieur -->
+    <header class="top-header-jira">
+      <div class="header-left">
+        <div class="breadcrumb-jira">
+          <span>Gestion des Tâches ESMT</span>
+        </div>
+      </div>
+
+      <div class="header-center">
+        <div class="search-box-jira">
+          <i class="bi bi-search"></i>
+          <input type="text" placeholder="Rechercher..."
+                 [(ngModel)]="rechercheTexte"
+                 (keyup)="onRechercheKeyup($event)">
+          <button *ngIf="rechercheTexte" class="btn-search" (click)="rechercher()">
+            <i class="bi bi-arrow-right"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <a class="btn btn-primary btn-sm" routerLink="/projects/create">
+          Nouveau projet
+        </a>
+
+        <a class="btn-icon notification-btn" title="Notifications" routerLink="/notifications">
+          <i class="bi bi-bell"></i>
+          <span *ngIf="compteurNotifications > 0" class="notification-badge">
+            {{ compteurNotifications > 9 ? '9+' : compteurNotifications }}
+          </span>
+        </a>
+
+        <a class="btn-icon" title="Statistiques" routerLink="/statistics">
+          <i class="bi bi-bar-chart"></i>
+        </a>
+
+        <a class="user-avatar-jira" [title]="getNomUtilisateur() + ' (' + getRole() + ')'" routerLink="/profile">
+          <img *ngIf="avatarUrl" [src]="avatarUrl" alt="Avatar" class="avatar-img-navbar">
+          <span *ngIf="!avatarUrl" class="avatar-initiale">{{ getNomUtilisateur().charAt(0).toUpperCase() }}</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- Contenu de la Page -->
+    <div class="page-content-jira">
+      <router-outlet></router-outlet>
+    </div>
+  </main>
+</div>
+
+<!-- Page d'accueil publique et Auth (si non connecté) -->
+<router-outlet *ngIf="!authService.isLoggedIn()"></router-outlet>

@@ -1,0 +1,300 @@
+<div *ngIf="!chargement && projet" class="project-detail-container">
+  <!-- En-tete -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h4 class="mb-1">{{ getProjetName() }}</h4>
+      <p class="text-muted mb-0" *ngIf="projet.description">{{ projet.description }}</p>
+    </div>
+    <div class="d-flex gap-2">
+      <a routerLink="/projects" class="btn btn-outline-secondary btn-sm">Retour</a>
+      <a *ngIf="estCreateur()" [routerLink]="['/projects', projet.id, 'edit']" class="btn btn-primary btn-sm">
+        Modifier
+      </a>
+    </div>
+  </div>
+
+  <!-- Statistiques rapides -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+      <div class="card h-100 border-0 shadow-sm">
+        <div class="card-body text-center py-3">
+          <div class="d-inline-flex align-items-center justify-content-center rounded-circle bg-primary bg-opacity-10 mb-2" style="width: 40px; height: 40px;">
+            <i class="bi bi-list-task text-primary"></i>
+          </div>
+          <div class="fs-4 fw-bold text-primary">{{ projet.statistics?.total || 0 }}</div>
+          <small class="text-muted">Total</small>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="card h-100 border-0 shadow-sm">
+        <div class="card-body text-center py-3">
+          <div class="d-inline-flex align-items-center justify-content-center rounded-circle bg-secondary bg-opacity-10 mb-2" style="width: 40px; height: 40px;">
+            <i class="bi bi-circle text-secondary"></i>
+          </div>
+          <div class="fs-4 fw-bold text-secondary">{{ projet.statistics?.todo || 0 }}</div>
+          <small class="text-muted">A faire</small>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="card h-100 border-0 shadow-sm">
+        <div class="card-body text-center py-3">
+          <div class="d-inline-flex align-items-center justify-content-center rounded-circle bg-warning bg-opacity-10 mb-2" style="width: 40px; height: 40px;">
+            <i class="bi bi-arrow-repeat text-warning"></i>
+          </div>
+          <div class="fs-4 fw-bold text-warning">{{ projet.statistics?.in_progress || 0 }}</div>
+          <small class="text-muted">En cours</small>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="card h-100 border-0 shadow-sm">
+        <div class="card-body text-center py-3">
+          <div class="d-inline-flex align-items-center justify-content-center rounded-circle bg-success bg-opacity-10 mb-2" style="width: 40px; height: 40px;">
+            <i class="bi bi-check-circle-fill text-success"></i>
+          </div>
+          <div class="fs-4 fw-bold text-success">{{ projet.statistics?.done || 0 }}</div>
+          <small class="text-muted">Terminees</small>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <!-- Colonne principale : Taches -->
+    <div class="col-lg-8">
+      <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <span class="fw-semibold">Taches</span>
+          <button *ngIf="estCreateur()" class="btn btn-primary btn-sm" (click)="ouvrirModalTache()">
+            Ajouter
+          </button>
+        </div>
+        <div class="card-body p-0">
+          <!-- Liste vide -->
+          <div *ngIf="taches.length === 0" class="text-center py-5 text-muted">
+            <p class="mb-0">Aucune tache dans ce projet</p>
+          </div>
+
+          <!-- Liste des taches -->
+          <div class="table-responsive" *ngIf="taches.length > 0">
+            <table class="table table-hover mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>Tache</th>
+                  <th>Assigne</th>
+                  <th>Deadline</th>
+                  <th>Statut</th>
+                  <th class="text-end">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let tache of taches">
+                  <td>
+                    <div class="fw-medium">{{ tache.title }}</div>
+                    <small class="text-muted" *ngIf="tache.description">
+                      {{ tache.description.length > 40 ? (tache.description | slice:0:40) + '...' : tache.description }}
+                    </small>
+                  </td>
+                  <td>{{ tache.assigned_to_name }}</td>
+                  <td>
+                    <span [class.text-danger]="estEnRetard(tache)">
+                      {{ tache.deadline | date:'dd/MM/yyyy' }}
+                    </span>
+                  </td>
+                  <td>
+                    <span class="badge" [ngClass]="getClasseStatut(tache.status)">
+                      {{ getLibelleStatut(tache.status) }}
+                    </span>
+                  </td>
+                  <td class="text-end">
+                    <div class="btn-group btn-group-sm">
+                      <button class="btn btn-outline-secondary" [class.active]="tache.status === 'todo'"
+                              (click)="changerStatutTache(tache, 'todo')" title="A faire">
+                        <i class="bi bi-circle"></i>
+                      </button>
+                      <button class="btn btn-outline-secondary" [class.active]="tache.status === 'in_progress'"
+                              (click)="changerStatutTache(tache, 'in_progress')" title="En cours">
+                        <i class="bi bi-arrow-repeat"></i>
+                      </button>
+                      <button class="btn btn-outline-secondary" [class.active]="tache.status === 'done'"
+                              (click)="changerStatutTache(tache, 'done')" title="Termine">
+                        <i class="bi bi-check-lg"></i>
+                      </button>
+                    </div>
+                    <button *ngIf="estCreateur()" class="btn btn-sm btn-outline-danger ms-1"
+                            (click)="supprimerTache(tache)" title="Supprimer">
+                      <i class="bi bi-trash"></i>
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Colonne laterale : Infos et Membres -->
+    <div class="col-lg-4">
+      <!-- Informations -->
+      <div class="card mb-4">
+        <div class="card-header">
+          <span class="fw-semibold">Informations</span>
+        </div>
+        <div class="card-body">
+          <div class="mb-3">
+            <small class="text-muted d-block">Createur</small>
+            <span>{{ getCreatorName() }}</span>
+          </div>
+          <div class="mb-3">
+            <small class="text-muted d-block">Membres</small>
+            <span>{{ (projet.members?.length || 0) + 1 }} participant(s)</span>
+          </div>
+          <div>
+            <small class="text-muted d-block">Progression</small>
+            <div class="progress mt-1" style="height: 8px;">
+              <div class="progress-bar bg-success"
+                   [style.width.%]="projet.statistics?.completion_percentage || 0"></div>
+            </div>
+            <small class="text-muted">{{ projet.statistics?.completion_percentage || 0 }}% complete</small>
+          </div>
+        </div>
+      </div>
+
+      <!-- Membres -->
+      <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <span class="fw-semibold">Equipe</span>
+          <button *ngIf="estCreateur()" class="btn btn-sm btn-outline-primary" (click)="ouvrirModalMembre()">
+            Ajouter
+          </button>
+        </div>
+        <div class="card-body">
+          <!-- Createur -->
+          <div class="d-flex align-items-center mb-2">
+            <div class="avatar-sm bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-2">
+              {{ getCreatorName().charAt(0).toUpperCase() }}
+            </div>
+            <div>
+              <div class="fw-medium">{{ getCreatorName() }}</div>
+              <small class="text-muted">Createur</small>
+            </div>
+          </div>
+
+          <!-- Membres -->
+          <div *ngFor="let membre of projet.members_details" class="d-flex align-items-center justify-content-between mb-2">
+            <div class="d-flex align-items-center">
+              <div class="avatar-sm bg-secondary text-white rounded-circle d-flex align-items-center justify-content-center me-2">
+                {{ membre.username.charAt(0).toUpperCase() }}
+              </div>
+              <div>
+                <div class="fw-medium">{{ membre.username }}</div>
+                <small class="text-muted">{{ membre.role === 'professor' ? 'Professeur' : 'Etudiant' }}</small>
+              </div>
+            </div>
+            <button *ngIf="estCreateur()" class="btn btn-sm btn-outline-danger"
+                    (click)="retirerMembre(membre.id)" title="Retirer">
+              <i class="bi bi-x"></i>
+            </button>
+          </div>
+
+          <p *ngIf="!projet.members_details || projet.members_details.length === 0" class="text-muted mb-0 small">
+            Aucun membre supplementaire
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Chargement -->
+<div *ngIf="chargement" class="d-flex justify-content-center align-items-center py-5">
+  <div class="spinner-border text-primary" role="status">
+    <span class="visually-hidden">Chargement...</span>
+  </div>
+</div>
+
+<!-- Modal Ajout de Membre -->
+<div class="modal" [class.show]="afficherModalMembre" [style.display]="afficherModalMembre ? 'block' : 'none'" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Ajouter un membre</h5>
+        <button type="button" class="btn-close" (click)="fermerModalMembre()"></button>
+      </div>
+      <div class="modal-body">
+        <div *ngIf="erreurMembre" class="alert alert-danger">{{ erreurMembre }}</div>
+
+        <div class="mb-3" *ngIf="getUtilisateursDisponibles().length > 0">
+          <label class="form-label">Utilisateur</label>
+          <select class="form-select" [(ngModel)]="utilisateurSelectionne">
+            <option [value]="0" disabled>Selectionnez un utilisateur</option>
+            <option *ngFor="let user of getUtilisateursDisponibles()" [value]="user.id">
+              {{ user.username }} - {{ user.role === 'professor' ? 'Professeur' : 'Etudiant' }}
+            </option>
+          </select>
+        </div>
+
+        <div *ngIf="getUtilisateursDisponibles().length === 0" class="text-center text-muted py-3">
+          Aucun utilisateur disponible
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" (click)="fermerModalMembre()">Annuler</button>
+        <button type="button" class="btn btn-primary" (click)="ajouterMembre()"
+                [disabled]="!utilisateurSelectionne || getUtilisateursDisponibles().length === 0">
+          Ajouter
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+<div *ngIf="afficherModalMembre" class="modal-backdrop fade show"></div>
+
+<!-- Modal Creation de Tache -->
+<div class="modal" [class.show]="afficherModalTache" [style.display]="afficherModalTache ? 'block' : 'none'" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Nouvelle tache</h5>
+        <button type="button" class="btn-close" (click)="fermerModalTache()"></button>
+      </div>
+      <div class="modal-body">
+        <div *ngIf="erreurTache" class="alert alert-danger">{{ erreurTache }}</div>
+
+        <div class="mb-3">
+          <label class="form-label">Titre</label>
+          <input type="text" class="form-control" [(ngModel)]="formulaireTache.title" placeholder="Nom de la tache">
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Description</label>
+          <textarea class="form-control" rows="2" [(ngModel)]="formulaireTache.description" placeholder="Description optionnelle"></textarea>
+        </div>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label">Date limite</label>
+            <input type="datetime-local" class="form-control" [(ngModel)]="formulaireTache.deadline">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Assigne a</label>
+            <select class="form-select" [(ngModel)]="formulaireTache.assigned_to">
+              <option *ngFor="let user of getUtilisateursAssignables()" [value]="user.id">
+                {{ user.username }}
+              </option>
+            </select>
+          </div>
+        </div>
+        <small *ngIf="utilisateurActuel?.role === 'student'" class="text-muted d-block mt-2">
+          Vous ne pouvez assigner qu'a des etudiants.
+        </small>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" (click)="fermerModalTache()">Annuler</button>
+        <button type="button" class="btn btn-primary" (click)="creerTache()">Creer</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div *ngIf="afficherModalTache" class="modal-backdrop fade show"></div>

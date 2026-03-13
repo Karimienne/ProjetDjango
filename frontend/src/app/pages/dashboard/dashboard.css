@@ -1,0 +1,140 @@
+/* Dashboard Cards */
+.project-card {
+  border: none;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  border-radius: 12px;
+  transition: all 0.2s ease;
+  overflow: hidden;
+}
+
+.project-card:hover {
+  box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+  transform: translateY(-2px);
+}
+
+.project-card .card-body {
+  padding: 1.25rem;
+}
+
+.project-title {
+  font-weight: 600;
+  color: #172b4d;
+  margin-bottom: 0.5rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.project-desc {
+  font-size: 0.85rem;
+  color: #6b778c;
+  margin-bottom: 1rem;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: 2.5rem;
+}
+
+.project-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  color: #6b778c;
+}
+
+.project-card .card-footer {
+  background: #f8f9fa;
+  border-top: 1px solid #e9ecef;
+  padding: 0.75rem 1rem;
+}
+
+.project-card .card-footer .btn {
+  font-size: 0.75rem;
+  padding: 0.35rem 0.65rem;
+}
+
+.project-card .card-footer .btn i {
+  font-size: 0.7rem;
+}
+
+/* Progress bar */
+.progress {
+  height: 6px;
+  border-radius: 3px;
+  background-color: #e9ecef;
+}
+
+.progress-bar {
+  border-radius: 3px;
+}
+
+/* Empty state */
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+}
+
+.empty-state i {
+  font-size: 4rem;
+  color: #dfe1e6;
+  margin-bottom: 1rem;
+}
+
+.empty-state h5 {
+  color: #172b4d;
+  margin-bottom: 0.5rem;
+}
+
+/* Stat cards */
+.stat-card {
+  background: white;
+  border-radius: 12px;
+  padding: 1.25rem;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.stat-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+}
+
+.stat-icon.primary {
+  background: rgba(105, 108, 255, 0.12);
+  color: #696cff;
+}
+
+.stat-icon.info {
+  background: rgba(3, 195, 236, 0.12);
+  color: #03c3ec;
+}
+
+.stat-icon.warning {
+  background: rgba(255, 171, 0, 0.12);
+  color: #ffab00;
+}
+
+.stat-icon.success {
+  background: rgba(113, 221, 55, 0.12);
+  color: #71dd37;
+}
+
+.stat-content h4 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin: 0;
+  color: #172b4d;
+}
+
+.stat-content span {
+  font-size: 0.85rem;
+  color: #6b778c;
+}

@@ -1,0 +1,164 @@
+<div class="page-header d-flex justify-content-between align-items-center">
+  <div>
+    <div class="d-flex align-items-center gap-3">
+      <div *ngIf="utilisateur" class="avatar-mini">
+        <img *ngIf="utilisateur.avatar_url" [src]="utilisateur.avatar_url" alt="Avatar" class="avatar-mini-img">
+        <span *ngIf="!utilisateur.avatar_url" class="avatar-mini-initiale">{{ utilisateur.username.charAt(0).toUpperCase() }}</span>
+      </div>
+      <div>
+        <h4 class="page-title mb-0">{{ utilisateur?.username || 'Statistiques' }}</h4>
+        <p class="page-subtitle">Vos performances et progression</p>
+      </div>
+    </div>
+  </div>
+  <select class="form-select" style="width: auto;" [(ngModel)]="periodeSelectionnee" (change)="onChangementPeriode()">
+    <option value="all">Toutes periodes</option>
+    <option value="quarter">Ce trimestre</option>
+    <option value="year">Cette annee</option>
+  </select>
+</div>
+
+<!-- Chargement -->
+<div *ngIf="chargement" class="text-center py-5">
+  <div class="spinner-border" role="status"></div>
+  <p class="mt-2">Chargement des statistiques...</p>
+</div>
+
+<!-- Erreur ou pas de données -->
+<div *ngIf="!chargement && (!statistiques || !utilisateur)" class="alert alert-warning">
+  <i class="bi bi-exclamation-triangle me-2"></i>
+  Impossible de charger les statistiques. Veuillez reessayer.
+  <button class="btn btn-sm btn-outline-warning ms-3" (click)="chargerDonnees()">Reessayer</button>
+</div>
+
+<div *ngIf="!chargement && statistiques && utilisateur">
+  <!-- Statistiques -->
+  <div class="row mb-4">
+    <div class="col-md-3 mb-3">
+      <div class="stat-card">
+        <div class="stat-icon primary">
+          <i class="bi bi-list-check"></i>
+        </div>
+        <div class="stat-content">
+          <h4>{{ statistiques.total_tasks }}</h4>
+          <span>Taches totales</span>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3 mb-3">
+      <div class="stat-card">
+        <div class="stat-icon success">
+          <i class="bi bi-check-circle"></i>
+        </div>
+        <div class="stat-content">
+          <h4>{{ statistiques.completed_count }}</h4>
+          <span>Terminees</span>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3 mb-3">
+      <div class="stat-card">
+        <div class="stat-icon info">
+          <i class="bi bi-clock"></i>
+        </div>
+        <div class="stat-content">
+          <h4>{{ statistiques.on_time_count }}</h4>
+          <span>Dans les delais</span>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3 mb-3">
+      <div class="stat-card">
+        <div class="stat-icon warning">
+          <i class="bi bi-percent"></i>
+        </div>
+        <div class="stat-content">
+          <h4>{{ statistiques.percentage }}%</h4>
+          <span>Taux de reussite</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Barre de progression -->
+  <div class="card mb-4">
+    <div class="card-header">
+      <h6 class="mb-0">Performance {{ getLibellePeriode(periodeSelectionnee) }}</h6>
+    </div>
+    <div class="card-body">
+      <div class="progress mb-3" style="height: 12px;">
+        <div class="progress-bar" role="progressbar"
+             [ngClass]="getClasseBarreProgression()"
+             [style.width.%]="statistiques.percentage"></div>
+      </div>
+      <div class="row text-center">
+        <div class="col">
+          <small class="text-muted">0%</small>
+        </div>
+        <div class="col">
+          <small class="text-warning">90% = Prime 30K</small>
+        </div>
+        <div class="col">
+          <small class="text-success">100% = Prime 100K</small>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Prime (professeurs uniquement) -->
+  <div class="card" *ngIf="utilisateur.role === 'professor'">
+    <div class="card-header">
+      <h6 class="mb-0">Prime de Performance</h6>
+    </div>
+    <div class="card-body text-center py-4">
+      <div *ngIf="statistiques.prime > 0">
+        <div class="avatar avatar-lg mx-auto mb-3" style="background: rgba(113, 221, 55, 0.16); color: var(--success);">
+          <i class="bi bi-trophy"></i>
+        </div>
+        <h5 class="text-heading">Felicitations !</h5>
+        <p class="text-muted mb-2">Vous avez droit a une prime de</p>
+        <h2 class="text-success mb-3">{{ formaterPrime(statistiques.prime) }}</h2>
+        <p class="text-muted small mb-0">
+          {{ statistiques.percentage }}% des taches terminees dans les delais
+        </p>
+      </div>
+      <div *ngIf="statistiques.prime === 0">
+        <div class="avatar avatar-lg mx-auto mb-3">
+          <i class="bi bi-dash"></i>
+        </div>
+        <h6 class="text-heading">Pas de prime pour cette periode</h6>
+        <p class="text-muted mb-3">
+          Vous devez terminer au moins 90% de vos taches dans les delais.
+        </p>
+        <div class="d-inline-flex gap-4 text-muted small">
+          <span>90% = 30 000 FCFA</span>
+          <span>100% = 100 000 FCFA</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Message pour étudiants -->
+  <div class="card" *ngIf="utilisateur.role === 'student'">
+    <div class="card-body">
+      <div class="d-flex align-items-center gap-3">
+        <div class="stat-icon info">
+          <i class="bi bi-info"></i>
+        </div>
+        <div>
+          <h6 class="mb-1">Information</h6>
+          <p class="text-muted mb-0">
+            Le systeme de primes est reserve aux professeurs. Continuez a terminer vos taches dans les delais !
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="mt-4">
+  <a routerLink="/dashboard" class="btn btn-outline-secondary">
+    Retour au tableau de bord
+  </a>
+</div>
+

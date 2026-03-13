@@ -1,0 +1,21 @@
+.card {
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+}
+
+.card.border-danger {
+  border-width: 2px;
+}
+
+.btn-group .btn {
+  font-size: 0.75rem;
+}
+
+.modal.show {
+  background-color: rgba(0, 0, 0, 0.5);
+}
+
